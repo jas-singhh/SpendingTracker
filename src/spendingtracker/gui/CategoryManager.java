@@ -10,7 +10,7 @@ import javax.swing.table.DefaultTableModel;
 
 /**
  *
- * @author Jas Singh
+ * @author Jaskaran Singh
  */
 public class CategoryManager extends javax.swing.JFrame {
 
