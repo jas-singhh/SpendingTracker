@@ -207,6 +207,11 @@ public class CategoryManager extends javax.swing.JFrame {
       return;
     }
 
+    int confirmation = JOptionPane.showConfirmDialog(null, "Are you sure?", "Confirmation Dialog", JOptionPane.YES_NO_OPTION);
+    if (confirmation != JOptionPane.YES_OPTION) {
+      return;
+    }
+
     String[] selectedCategories = new String[selectedRows.length];
     for (int i = 0; i < selectedCategories.length; i++) {
       selectedCategories[i] = (String) categoriesTable.getValueAt(selectedRows[i], 1);
