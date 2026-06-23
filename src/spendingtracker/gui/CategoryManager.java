@@ -107,13 +107,14 @@ public class CategoryManager extends javax.swing.JFrame {
       jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
       .addGroup(jPanel2Layout.createSequentialGroup()
         .addGap(24, 24, 24)
-        .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-          .addComponent(jLabel1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-          .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE)
-          .addComponent(jButton2, javax.swing.GroupLayout.PREFERRED_SIZE, 43, javax.swing.GroupLayout.PREFERRED_SIZE)
+        .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
           .addGroup(jPanel2Layout.createSequentialGroup()
             .addGap(1, 1, 1)
-            .addComponent(jButton3, javax.swing.GroupLayout.DEFAULT_SIZE, 43, Short.MAX_VALUE)))
+            .addComponent(jButton3, javax.swing.GroupLayout.DEFAULT_SIZE, 43, Short.MAX_VALUE))
+          .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+            .addComponent(jLabel1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+            .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, 40, javax.swing.GroupLayout.PREFERRED_SIZE)
+            .addComponent(jButton2, javax.swing.GroupLayout.PREFERRED_SIZE, 43, javax.swing.GroupLayout.PREFERRED_SIZE)))
         .addGap(14, 14, 14))
     );
 
@@ -204,7 +205,38 @@ public class CategoryManager extends javax.swing.JFrame {
     }//GEN-LAST:event_jButton2ActionPerformed
 
     private void jButton3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton3ActionPerformed
-    // TODO add your handling code here:
+    try {
+      int[] selectedRows = categoriesTable.getSelectedRows();
+
+      if (selectedRows.length <= 0) {
+        return;
+      }
+
+      String[] categories = new String[selectedRows.length];
+      for (int i = 0; i < selectedRows.length; i++) {
+        categories[i] = (String) categoriesTable.getValueAt(selectedRows[i], 1);
+      }
+
+      // Make a database connection
+      Class.forName("com.mysql.cj.jdbc.Driver");
+      String connectionURL = "jdbc:mysql://localhost:3306/spending_db";
+      Connection connection = DriverManager.getConnection(connectionURL, "root", "root");
+
+      // Prepare statement
+      Statement statement = connection.createStatement();
+
+      for (String category : categories) {
+        String q = "DELETE FROM categories WHERE category='" + category + "'";
+        statement.executeUpdate(q);
+      }
+
+      JOptionPane.showMessageDialog(null, "Selection deleted successfully!");
+
+      // Refresh categories table
+      fetchCategories();
+    } catch (ClassNotFoundException | SQLException ex) {
+      JOptionPane.showMessageDialog(null, ex.getMessage());
+    }
     }//GEN-LAST:event_jButton3ActionPerformed
 
   /**
