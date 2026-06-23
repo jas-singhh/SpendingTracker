@@ -5,8 +5,10 @@
 package spendingtracker.gui;
 
 import java.sql.*;
+import java.util.List;
 import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
+import spendingtracker.dao.CategoryDAO;
 
 /**
  *
@@ -15,6 +17,8 @@ import javax.swing.table.DefaultTableModel;
 public class CategoryManager extends javax.swing.JFrame {
 
   private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(CategoryManager.class.getName());
+
+  private final CategoryDAO categoryDAO = new CategoryDAO();
 
   /**
    * Creates new form CategoryManager
@@ -25,22 +29,15 @@ public class CategoryManager extends javax.swing.JFrame {
   }
 
   private void fetchCategories() {
-    String url = "jdbc:mysql://localhost:3306/spending_db";
-    String query = "SELECT category FROM categories ORDER BY category ASC";
-
-    try (Connection connection = DriverManager.getConnection(url, "root", "root"); Statement statement = connection.createStatement(); ResultSet res = statement.executeQuery(query)) {
-
+    try {
+      List<String> categories = categoryDAO.getCategories();
       DefaultTableModel model = (DefaultTableModel) categoriesTable.getModel();
-      model.setRowCount(0);
+      model.setRowCount(0);// Clear table first
 
       int id = 0;
-      while (res.next()) {
-
-        String category = res.getString("category");
-
+      for (String category : categories) {
         model.addRow(new Object[]{++id, category});
       }
-
     } catch (SQLException ex) {
       JOptionPane.showMessageDialog(null, ex.getMessage());
     }
@@ -184,57 +181,46 @@ public class CategoryManager extends javax.swing.JFrame {
     }//GEN-LAST:event_jTextField1ActionPerformed
 
     private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton2ActionPerformed
+    // Add category to the database
     try {
       String input = jTextField1.getText().trim().toLowerCase();
+      categoryDAO.insertCategory(input);
 
-      // Database connection
-      Class.forName("com.mysql.cj.jdbc.Driver");
-      String connectionURL = "jdbc:mysql://localhost:3306/spending_db";
-      Connection connection = DriverManager.getConnection(connectionURL, "root", "root");
-      Statement statement = connection.createStatement();
-      statement.executeUpdate("INSERT INTO categories VALUES('" + input + "')");
       JOptionPane.showMessageDialog(null, "Category added successfully!");
 
       fetchCategories();
+
+      // Clear input field
+      jTextField1.setText("");
     } catch (java.sql.SQLIntegrityConstraintViolationException e) {
       // Duplicate entry
       JOptionPane.showMessageDialog(null, "Category already exists!");
-    } catch (SQLException | ClassNotFoundException e) {
+    } catch (SQLException e) {
       JOptionPane.showMessageDialog(null, e.getMessage());
     }
+
     }//GEN-LAST:event_jButton2ActionPerformed
 
     private void jButton3ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton3ActionPerformed
+    int[] selectedRows = categoriesTable.getSelectedRows();
+    if (selectedRows == null) {
+      return;
+    }
+
+    String[] selectedCategories = new String[selectedRows.length];
+    for (int i = 0; i < selectedCategories.length; i++) {
+      selectedCategories[i] = (String) categoriesTable.getValueAt(selectedRows[i], 1);
+    }
+
     try {
-      int[] selectedRows = categoriesTable.getSelectedRows();
-
-      if (selectedRows.length <= 0) {
-        return;
-      }
-
-      String[] categories = new String[selectedRows.length];
-      for (int i = 0; i < selectedRows.length; i++) {
-        categories[i] = (String) categoriesTable.getValueAt(selectedRows[i], 1);
-      }
-
-      // Make a database connection
-      Class.forName("com.mysql.cj.jdbc.Driver");
-      String connectionURL = "jdbc:mysql://localhost:3306/spending_db";
-      Connection connection = DriverManager.getConnection(connectionURL, "root", "root");
-
-      // Prepare statement
-      Statement statement = connection.createStatement();
-
-      for (String category : categories) {
-        String q = "DELETE FROM categories WHERE category='" + category + "'";
-        statement.executeUpdate(q);
-      }
+      categoryDAO.deleteCategories(selectedCategories);
 
       JOptionPane.showMessageDialog(null, "Selection deleted successfully!");
 
       // Refresh categories table
       fetchCategories();
-    } catch (ClassNotFoundException | SQLException ex) {
+
+    } catch (SQLException ex) {
       JOptionPane.showMessageDialog(null, ex.getMessage());
     }
     }//GEN-LAST:event_jButton3ActionPerformed
